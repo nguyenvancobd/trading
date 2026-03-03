@@ -89,7 +89,7 @@ Migration `0001_init.sql` đã tạo đầy đủ các bảng: `users`, `symbols
   - `id` BIGINT UNSIGNED PK AUTO_INCREMENT
   - `user_id` BIGINT UNSIGNED FK → `users.id`
   - `currency` VARCHAR(16)
-  - `change` DECIMAL(18,8) (có thể âm hoặc dương)
+  - `amount` DECIMAL(18,8) (có thể âm hoặc dương)
   - `reason` ENUM('TRADE','DEPOSIT','WITHDRAW') (đã bỏ FEE, ADJUSTMENT, TRANSFER)
   - `trade_id` BIGINT UNSIGNED NULL FK → `trades.id` (nếu reason=TRADE)
   - `description` VARCHAR(255) NULL
@@ -115,7 +115,7 @@ Mô tả bằng lời:
   - `id` BIGINT UNSIGNED PK AUTO_INCREMENT
   - `user_id` BIGINT UNSIGNED FK → `users.id`
   - `symbol` VARCHAR(32)
-  - `change` DECIMAL(18,8) (có thể âm hoặc dương)
+  - `amount` DECIMAL(18,8) (có thể âm hoặc dương)
   - `reason` ENUM('TRADE','ADJUSTMENT','TRANSFER')
   - `trade_id` BIGINT UNSIGNED NULL FK → `trades.id` (nếu reason=TRADE)
   - `description` VARCHAR(255) NULL

@@ -263,15 +263,15 @@ quantity: 0.3, avg_price: 50000 (vẫn giữ nguyên)
 
 **Ví dụ:**
 ```
-id: 1, user_id: 1, symbol: "BTCUSDT", change: +0.1, reason: "TRADE", 
+id: 1, user_id: 1, symbol: "BTCUSDT", amount: +0.1, reason: "TRADE", 
     trade_id: 1, description: "Mua BTCUSDT"
 → User 1 tăng 0.1 BTC do mua
 
-id: 2, user_id: 1, symbol: "BTCUSDT", change: -0.05, reason: "TRADE",
+id: 2, user_id: 1, symbol: "BTCUSDT", amount: -0.05, reason: "TRADE",
     trade_id: 2, description: "Bán BTCUSDT"
 → User 1 giảm 0.05 BTC do bán
 
-id: 3, user_id: 1, symbol: "VNM", change: +100, reason: "ADJUSTMENT",
+id: 3, user_id: 1, symbol: "VNM", amount: +100, reason: "ADJUSTMENT",
     description: "Điều chỉnh do lỗi hệ thống"
 → User 1 tăng 100 cổ VNM do điều chỉnh
 ```
@@ -311,11 +311,11 @@ Tổng = 0.1 - 0.05 + 0.2 = 0.25 BTC
 
 **Ví dụ:**
 ```
-id: 1, user_id: 1, currency: "USD", change: -5000, reason: "TRADE", 
+id: 1, user_id: 1, currency: "USD", amount: -5000, reason: "TRADE", 
     trade_id: 1, description: "Mua BTCUSDT"
 → User 1 trừ 5,000 USD do mua BTC
 
-id: 2, user_id: 1, currency: "USD", change: +10000, reason: "DEPOSIT",
+id: 2, user_id: 1, currency: "USD", amount: +10000, reason: "DEPOSIT",
     description: "Nạp tiền vào tài khoản"
 → User 1 cộng 10,000 USD do nạp tiền
 ```
@@ -349,7 +349,7 @@ Tổng = 10000 - 5000 + 2000 = 7000 USD
 1. User đặt lệnh: BUY BTCUSDT @ $50,000, quantity = 0.1 BTC
    → INSERT vào orders (status = NEW)
    → UPDATE cash_balances (locked += 5000 USD)
-   → INSERT vào balance_changes (change = -5000, reason = TRADE, nhưng chưa có trade_id)
+   → INSERT vào balance_changes (amount = -5000, reason = TRADE, nhưng chưa có trade_id)
 
 2. Matching Engine tìm lệnh SELL phù hợp
    → Tìm thấy lệnh SELL của User 2
@@ -370,8 +370,8 @@ Tổng = 10000 - 5000 + 2000 = 7000 USD
    → Seller: quantity -= 0.1 BTC
 
 7. Update balance_changes
-   → INSERT balance_changes cho buyer (change = -5000, trade_id = 1)
-   → INSERT balance_changes cho seller (change = +5000, trade_id = 1)
+   → INSERT balance_changes cho buyer (amount = -5000, trade_id = 1)
+   → INSERT balance_changes cho seller (amount = +5000, trade_id = 1)
 ```
 
 **Tại sao cần tất cả các bảng?**

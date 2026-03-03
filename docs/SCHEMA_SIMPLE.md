@@ -83,7 +83,7 @@ id, user_id, symbol, quantity, avg_price, updated_at
 
 ### 8. **position_changes** - Lịch sử thay đổi vị thế (Audit Trail)
 ```
-id, user_id, symbol, change (+/-), reason (TRADE/ADJUSTMENT/TRANSFER), 
+id, user_id, symbol, amount (+/-), reason (TRADE/ADJUSTMENT/TRANSFER), 
 trade_id, description, created_at
 ```
 → Ghi lại mọi thay đổi số lượng nắm giữ (tương tự balance_changes)
@@ -108,7 +108,7 @@ Tổng = 0.1 - 0.05 + 0.2 = 0.25 BTC
 
 ### 7. **balance_changes** - Lịch sử thay đổi số dư
 ```
-id, user_id, currency, change (+/-), reason (TRADE/DEPOSIT/WITHDRAW), 
+id, user_id, currency, amount (+/-), reason (TRADE/DEPOSIT/WITHDRAW), 
 trade_id, description, created_at
 ```
 → Ghi lại mọi thay đổi số dư (sổ cái)

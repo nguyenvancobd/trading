@@ -1,5 +1,8 @@
 package order
-
+import (
+	"time"
+	"github.com/shopspring/decimal"
+)
 // Side là hướng của lệnh (mua/bán).
 type Side string
 
@@ -18,14 +21,24 @@ const (
 	StatusCanceled  Status = "CANCELED"
 )
 
+type Type string
+const (
+    TypeLimit  Type = "LIMIT"
+    TypeMarket Type = "MARKET"
+)
+
 // Order là entity domain cơ bản.
 type Order struct {
-	ID       string
-	UserID   string
+	ID       int64
+	UserID   int64
 	Symbol   string
+	ClientOrderID string
 	Side     Side
-	Price    float64
-	Quantity float64
+	Type     Type
+	Price    decimal.Decimal
+	Quantity decimal.Decimal
 	Status   Status
+	CreatedAt time.Time
+	UpdatedAt time.Time
 }
 

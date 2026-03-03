@@ -93,7 +93,7 @@ erDiagram
         bigint_unsigned id PK
         bigint_unsigned user_id FK
         varchar symbol
-        decimal change
+        decimal amount
         enum reason
         bigint_unsigned trade_id FK
         varchar description
@@ -104,7 +104,7 @@ erDiagram
         bigint_unsigned id PK
         bigint_unsigned user_id FK
         varchar currency
-        decimal change
+        decimal amount
         enum reason
         bigint_unsigned trade_id FK
         varchar description
@@ -283,7 +283,7 @@ erDiagram
 │ PK │ id                    BIGINT UNSIGNED AUTO_INCREMENT              │
 │ FK │ user_id               BIGINT UNSIGNED → users.id                  │
 │    │ currency              VARCHAR(16)                                │
-│    │ change                DECIMAL(18,8) (+ hoặc -)                   │
+│    │ amount                DECIMAL(18,8) (+ hoặc -)                   │
 │    │ reason                ENUM('TRADE','DEPOSIT','WITHDRAW')        │
 │ FK │ trade_id              BIGINT UNSIGNED → trades.id (NULL nếu không phải TRADE)
 │    │ description           VARCHAR(255)                               │
@@ -318,7 +318,7 @@ erDiagram
 │ PK │ id                    BIGINT UNSIGNED AUTO_INCREMENT              │
 │ FK │ user_id               BIGINT UNSIGNED → users.id                  │
 │    │ symbol                VARCHAR(32)                                 │
-│    │ change                DECIMAL(18,8) (+ hoặc -)                   │
+│    │ amount                DECIMAL(18,8) (+ hoặc -)                   │
 │    │ reason                ENUM('TRADE','ADJUSTMENT','TRANSFER')      │
 │ FK │ trade_id              BIGINT UNSIGNED → trades.id (NULL nếu không phải TRADE)
 │    │ description           VARCHAR(255)                               │

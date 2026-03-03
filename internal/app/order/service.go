@@ -1,6 +1,9 @@
 package order
 
-import domorder "github.com/nguyenvancobd/trading-backend/internal/domain/order"
+import (
+	context "context"
+	domorder "github.com/nguyenvancobd/trading-backend/internal/domain/order"
+)
 
 // Service chứa các use case liên quan đến Order.
 type Service struct {
@@ -14,7 +17,7 @@ func NewService(repo domorder.Repository) *Service {
 
 // PlaceOrder là use case đơn giản: ghi nhận lệnh mới.
 // Hiện tại chỉ là skeleton để minh hoạ flow.
-func (s *Service) PlaceOrder(o *domorder.Order) error {
-	return s.repo.Save(o)
+func (s *Service) PlaceOrder(ctx context.Context, o *domorder.Order) error {
+	return s.repo.Create(ctx, o)
 }
 

@@ -7,7 +7,7 @@
 -- ============================================
 CREATE TABLE IF NOT EXISTS users (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  email VARCHAR(255) NOT NULL UNIQUE,
+  email VARCHAR(191) NOT NULL UNIQUE COMMENT 'Email tối đa 191 ký tự để tránh lỗi index length',
   password_hash VARCHAR(255) NULL COMMENT 'Nếu dùng auth nội bộ',
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -126,7 +126,7 @@ CREATE TABLE IF NOT EXISTS position_changes (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   user_id BIGINT UNSIGNED NOT NULL,
   symbol VARCHAR(32) NOT NULL COMMENT 'Mã giao dịch',
-  change DECIMAL(18,8) NOT NULL COMMENT 'Số lượng thay đổi (+ = tăng, - = giảm)',
+  amount DECIMAL(18,8) NOT NULL COMMENT 'Số lượng thay đổi (+ = tăng, - = giảm)',
   reason ENUM('TRADE', 'ADJUSTMENT', 'TRANSFER') NOT NULL COMMENT 'TRADE=do giao dịch, ADJUSTMENT=điều chỉnh, TRANSFER=chuyển khoản',
   trade_id BIGINT UNSIGNED NULL COMMENT 'Nếu reason=TRADE thì link tới trades.id',
   description VARCHAR(255) NULL COMMENT 'Mô tả ngắn gọn',
@@ -148,7 +148,7 @@ CREATE TABLE IF NOT EXISTS balance_changes (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   user_id BIGINT UNSIGNED NOT NULL,
   currency VARCHAR(16) NOT NULL COMMENT 'Loại tiền: USD, USDT, VND, ...',
-  change DECIMAL(18,8) NOT NULL COMMENT 'Số tiền thay đổi (+ = tăng, - = giảm)',
+  amount DECIMAL(18,8) NOT NULL COMMENT 'Số tiền thay đổi (+ = tăng, - = giảm)',
   reason ENUM('TRADE', 'DEPOSIT', 'WITHDRAW') NOT NULL COMMENT 'TRADE=do giao dịch, DEPOSIT=nạp tiền, WITHDRAW=rút tiền',
   trade_id BIGINT UNSIGNED NULL COMMENT 'Nếu reason=TRADE thì link tới trades.id',
   description VARCHAR(255) NULL COMMENT 'Mô tả ngắn gọn',

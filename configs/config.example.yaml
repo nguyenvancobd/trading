@@ -1,0 +1,9 @@
+http:
+  port: ":8080"
+
+logging:
+  level: "debug"
+
+db:
+  dsn: "postgres://trading:trading@postgres:5432/trading?sslmode=disable"
+

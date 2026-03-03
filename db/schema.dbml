@@ -1,0 +1,215 @@
+// Trading Backend Database Schema - Phiên bản đơn giản hóa
+// File này dùng để import vào dbdiagram.io
+// Website: https://dbdiagram.io
+
+Project trading_backend {
+  database_type: 'MySQL'
+  Note: 'Trading Backend Database Schema - MySQL (Simplified for MVP)'
+}
+
+// ============================================
+// 1. Users
+// ============================================
+Table users {
+  id bigint [pk, increment, not null]
+  email varchar(255) [unique, not null]
+  password_hash varchar(255) [null, note: 'Nếu dùng auth nội bộ']
+  created_at timestamp [default: `CURRENT_TIMESTAMP`, not null]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP`, not null]
+  
+  indexes {
+    email [name: 'idx_users_email']
+  }
+  
+  Note: 'Thông tin người dùng, gốc cho mọi quan hệ khác'
+}
+
+// ============================================
+// 2. Symbols (Instruments) - Đơn giản hóa
+// ============================================
+Table symbols {
+  id bigint [pk, increment, not null]
+  symbol varchar(32) [unique, not null, note: 'VD: BTCUSDT, AAPL, ETHUSDT']
+  base_asset varchar(16) [not null, note: 'VD: BTC, AAPL, ETH']
+  quote_asset varchar(16) [not null, note: 'VD: USDT, USD']
+  status varchar(20) [default: 'ACTIVE', not null, note: 'ACTIVE = có thể giao dịch, INACTIVE = tạm ngưng']
+  created_at timestamp [default: `CURRENT_TIMESTAMP`, not null]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP`, not null]
+  
+  indexes {
+    status [name: 'idx_symbols_status']
+  }
+  
+  Note: 'Danh sách mã giao dịch (BTCUSDT, AAPL, ...) - Đã đơn giản hóa, bỏ các field phức tạp'
+}
+
+// ============================================
+// 3. Orders - Đơn giản hóa
+// ============================================
+Table orders {
+  id bigint [pk, increment, not null]
+  user_id bigint [ref: > users.id, not null]
+  symbol varchar(32) [not null, note: 'Mã giao dịch: BTCUSDT, AAPL, ...']
+  client_order_id varchar(64) [null, note: 'ID từ client, dùng cho idempotency (tránh đặt lệnh trùng khi user bấm 2 lần)']
+  side varchar(10) [not null, note: 'BUY = mua, SELL = bán']
+  type varchar(20) [default: 'LIMIT', not null, note: 'LIMIT = đặt giá cụ thể, MARKET = khớp ngay giá thị trường']
+  price decimal(18,8) [not null, note: 'Giá đặt lệnh (với LIMIT order)']
+  quantity decimal(18,8) [not null, note: 'Số lượng muốn mua/bán']
+  filled_quantity decimal(18,8) [default: 0, not null, note: 'Số lượng đã khớp được']
+  status varchar(20) [default: 'NEW', not null, note: 'NEW=chờ khớp, PARTIALLY_FILLED=khớp một phần, FILLED=khớp hết, CANCELED=đã hủy']
+  created_at timestamp [default: `CURRENT_TIMESTAMP`, not null]
+  updated_at timestamp [default: `CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP`, not null]
+  
+  indexes {
+    (user_id, client_order_id) [unique, name: 'uk_orders_client_order_id', note: 'Idempotency: mỗi user không thể đặt 2 lệnh với cùng client_order_id']
+    user_id [name: 'idx_orders_user_id']
+    symbol [name: 'idx_orders_symbol']
+    status [name: 'idx_orders_status']
+    (user_id, symbol, status) [name: 'idx_orders_user_symbol_status', note: 'Tìm các lệnh đang chờ khớp']
+    created_at [name: 'idx_orders_created_at']
+  }
+  
+  Note: 'Lưu toàn bộ lệnh (kể cả đã fill/cancel). Có client_order_id để idempotency'
+}
+
+// ============================================
+// 4. Trades
+// ============================================
+Table trades {
+  id bigint [pk, increment, not null]
+  buy_order_id bigint [ref: > orders.id, not null]
+  sell_order_id bigint [ref: > orders.id, not null]
+  symbol varchar(32) [not null]
+  price decimal(18,8) [not null, note: 'Giá khớp']
+  quantity decimal(18,8) [not null, note: 'Số lượng khớp']
+  taker_side varchar(10) [not null, note: 'BUY, SELL - Bên nào là taker (aggressive)']
+  buyer_user_id bigint [ref: > users.id, not null]
+  seller_user_id bigint [ref: > users.id, not null]
+  created_at timestamp [default: `CURRENT_TIMESTAMP`, not null]
+  
+  indexes {
+    buy_order_id [name: 'idx_trades_buy_order_id']
+    sell_order_id [name: 'idx_trades_sell_order_id']
+    buyer_user_id [name: 'idx_trades_buyer_user_id']
+    seller_user_id [name: 'idx_trades_seller_user_id']
+    symbol [name: 'idx_trades_symbol']
+    created_at [name: 'idx_trades_created_at']
+    (buyer_user_id, created_at) [name: 'idx_trades_buyer_created']
+    (seller_user_id, created_at) [name: 'idx_trades_seller_created']
+  }
+  
+  Note: 'Mỗi lần khớp lệnh sinh 1 record trade'
+}
+
+// ============================================
+// 5. Cash Balances
+// ============================================
+Table cash_balances {
+  id bigint [pk, increment, not null]
+  user_id bigint [ref: > users.id, not null]
+  currency varchar(16) [not null, note: 'VD: USD, USDT, VND']
+  available decimal(18,8) [default: 0, not null, note: 'Số dư có thể dùng']
+  locked decimal(18,8) [default: 0, not null, note: 'Số dư đang bị khóa (cho open orders)']
+  updated_at timestamp [default: `CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP`, not null]
+  
+  indexes {
+    (user_id, currency) [unique, name: 'uk_cash_balances_user_currency']
+    user_id [name: 'idx_cash_balances_user_id']
+  }
+  
+  Note: 'Số dư tiền mặt theo user + currency'
+}
+
+// ============================================
+// 6. Positions - Đơn giản hóa
+// ============================================
+Table positions {
+  id bigint [pk, increment, not null]
+  user_id bigint [ref: > users.id, not null]
+  symbol varchar(32) [not null, note: 'Mã giao dịch']
+  quantity decimal(18,8) [default: 0, not null, note: 'Số lượng đang nắm giữ (dương = đang có, âm = đang nợ)']
+  avg_price decimal(18,8) [null, note: 'Giá trung bình mua vào (để tính lãi/lỗ sau)']
+  updated_at timestamp [default: `CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP`, not null]
+  
+  indexes {
+    (user_id, symbol) [unique, name: 'uk_positions_user_symbol']
+    user_id [name: 'idx_positions_user_id']
+    symbol [name: 'idx_positions_symbol']
+  }
+  
+  Note: 'Vị thế theo symbol. Đã đơn giản hóa: bỏ realized_pnl, unrealized_pnl. Xem position_changes để audit trail'
+}
+
+// ============================================
+// 8. Position Changes (Audit Trail)
+// ============================================
+Table position_changes {
+  id bigint [pk, increment, not null]
+  user_id bigint [ref: > users.id, not null]
+  symbol varchar(32) [not null, note: 'Mã giao dịch']
+  change decimal(18,8) [not null, note: 'Số lượng thay đổi (+ = tăng, - = giảm)']
+  reason varchar(20) [not null, note: 'TRADE=do giao dịch, ADJUSTMENT=điều chỉnh, TRANSFER=chuyển khoản']
+  trade_id bigint [ref: - trades.id, null, note: 'Nếu reason=TRADE thì link tới trades.id']
+  description varchar(255) [null, note: 'Mô tả ngắn gọn']
+  created_at timestamp [default: `CURRENT_TIMESTAMP`, not null]
+  
+  indexes {
+    user_id [name: 'idx_position_changes_user_id']
+    (user_id, symbol) [name: 'idx_position_changes_user_symbol']
+    reason [name: 'idx_position_changes_reason']
+    trade_id [name: 'idx_position_changes_trade_id']
+    created_at [name: 'idx_position_changes_created_at']
+  }
+  
+  Note: 'Audit trail cho positions - ghi lại mọi thay đổi số lượng nắm giữ (tương tự balance_changes)'
+}
+
+// ============================================
+// 7. Balance Changes (Ledger) - Đơn giản hóa
+// ============================================
+Table balance_changes {
+  id bigint [pk, increment, not null]
+  user_id bigint [ref: > users.id, not null]
+  currency varchar(16) [not null, note: 'Loại tiền: USD, USDT, VND, ...']
+  change decimal(18,8) [not null, note: 'Số tiền thay đổi (+ = tăng, - = giảm)']
+  reason varchar(20) [not null, note: 'TRADE=do giao dịch, DEPOSIT=nạp tiền, WITHDRAW=rút tiền']
+  trade_id bigint [ref: - trades.id, null, note: 'Nếu reason=TRADE thì link tới trades.id']
+  description varchar(255) [null, note: 'Mô tả ngắn gọn']
+  created_at timestamp [default: `CURRENT_TIMESTAMP`, not null]
+  
+  indexes {
+    user_id [name: 'idx_balance_changes_user_id']
+    (user_id, currency) [name: 'idx_balance_changes_user_currency']
+    reason [name: 'idx_balance_changes_reason']
+    trade_id [name: 'idx_balance_changes_trade_id']
+    created_at [name: 'idx_balance_changes_created_at']
+  }
+  
+  Note: 'Sổ cái ghi lại mọi thay đổi số dư. Đã đơn giản hóa: bỏ ref_type, ref_id phức tạp'
+}
+
+// ============================================
+// Relationships Summary
+// ============================================
+// users (1) -> (N) orders
+// users (1) -> (N) trades (as buyer)
+// users (1) -> (N) trades (as seller)
+// users (1) -> (N) cash_balances
+// users (1) -> (N) positions
+// users (1) -> (N) balance_changes
+// users (1) -> (N) position_changes
+// orders (1) -> (N) trades (as buy_order)
+// orders (1) -> (N) trades (as sell_order)
+// trades (1) -> (N) balance_changes (via trade_id)
+// trades (1) -> (N) position_changes (via trade_id)
+//
+// Note: Schema đã được đơn giản hóa cho MVP:
+// - Bỏ time_in_force (chỉ dùng GTC mặc định)
+// - Bỏ STOP orders (chỉ LIMIT và MARKET)
+// - Bỏ các field phức tạp trong symbols, positions, balance_changes
+// - Dùng symbol string thay vì symbol_id FK để đơn giản (có thể normalize sau)
+//
+// Symbols: Hiện tại dùng symbol (string) trong orders/trades/positions
+// - Ưu điểm: Đơn giản, query nhanh không cần JOIN
+// - Nhược điểm: Không có referential integrity, tốn dung lượng hơn
+// - Có thể normalize sau thành symbol_id (BIGINT FK) để tối ưu dung lượng và tốc độ JOIN

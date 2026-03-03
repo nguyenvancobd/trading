@@ -1,0 +1,5 @@
+# Ignore tất cả file .env (tránh commit thông tin nhạy cảm)
+.env.*
+
+# Nhưng giữ lại file .env.example để làm mẫu
+!.env.example
